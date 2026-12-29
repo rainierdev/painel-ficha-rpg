@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel de ficha de RPG</title>
+<meta name="claude:search" content="Painel interativo de ficha de RPG no estilo D&D 3.5. A pessoa baixa uma planilha Excel de exemplo, preenche e envia para ver atributos, ataques com rolagem de dados, pontos de vida, itens e talentos, com explicação de cada parte. Visual escuro de laboratório com brilhos, para celular e computador.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d0b1a;--card:rgba(34,30,62,.72);--line:rgba(167,150,255,.2);--text:#f1efff;--mut:#aaa4cc;--acc:#a6ff4d;--acc2:#8b5cf6;--acc3:#3ee6b0;--hot:#ff4d7d;--warn:#ffd166;--disp:"Chakra Petch",system-ui,sans-serif;--body:"Outfit",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.5 var(--body);overflow-x:hidden;transition:background .5s}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* fundo animado */
+.fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fx i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;opacity:.28;filter:blur(70px);animation:drift 18s ease-in-out infinite alternate}
+.fx i:nth-child(1){background:var(--acc2);top:-25vmax;left:-15vmax}
+.fx i:nth-child(2){background:#0ea5a0;bottom:-30vmax;right:-20vmax;animation-delay:-7s}
+.fx i:nth-child(3){background:var(--acc);width:30vmax;height:30vmax;top:40%;left:55%;opacity:.12;animation-delay:-12s}
+.fx::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.22;-webkit-mask:radial-gradient(circle at 50% 0,#000,transparent 75%);mask:radial-gradient(circle at 50% 0,#000,transparent 75%)}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.2)}}
+body.rage{--acc:#ff5c5c;--acc2:#ff8a3d;--acc3:#ffa04d}
+body.rage::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;box-shadow:inset 0 0 90px rgba(255,50,60,.5);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* controles */
+button,select,input{font:inherit;color:inherit}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;transition:transform .18s,box-shadow .18s,border-color .18s,background .3s}
+.btn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 8px 24px -10px var(--acc)}
+.btn:active{transform:scale(.97)}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:left .5s}
+.btn:hover::after{left:130%}
+.btn.go{background:linear-gradient(135deg,var(--acc),var(--acc3));color:#0c1a08;border-color:transparent;font-weight:700}
+body.rage .btn.go{background:linear-gradient(135deg,#ff7a59,#ff4d7d);color:#1c0508}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{border-color:color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 14px 40px -22px var(--acc)}
+.card h2{font-size:1.02rem;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.q{width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;font:700 .85rem var(--disp)}
+.q:hover{color:#0c1a08;background:var(--acc)}
+.note{color:var(--mut);font-size:.86rem;margin:10px 0 0}
+.full{width:100%}
+
+/* tela inicial */
+#home{max-width:980px;margin:0 auto;padding:34px 16px 50px}
+.hero{animation:rise .6s both}
+.hero h1{font-size:clamp(2rem,8vw,3.6rem);line-height:1.18;padding-bottom:.06em;background:linear-gradient(100deg,var(--acc),#3ee6b0 40%,var(--acc2) 75%,var(--acc));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+.hero p{color:var(--mut);max-width:55ch;font-size:1.05rem}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes rise{from{opacity:.2;transform:translateY(16px)}}
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:22px}
+.steps .card{animation:rise .6s both;display:flex;flex-direction:column;gap:10px}
+.steps .card:nth-child(2){animation-delay:.1s}.steps .card:nth-child(3){animation-delay:.2s}
+.steps .card:hover{transform:translateY(-6px)}
+.num{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc2),#4c1d95);font:700 1.1rem var(--disp)}
+.steps p{margin:0;color:var(--mut);flex:1}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:18px 12px;text-align:center;cursor:pointer;transition:.25s;display:block}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--acc);background:rgba(166,255,77,.08);transform:scale(1.02)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{display:block}
+.msg{margin-top:14px;border-radius:14px;padding:12px 16px;border:1px solid var(--hot);background:rgba(255,77,125,.12)}
+.msg ul{margin:6px 0 0;padding-left:20px}
+.home-extra{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* painel */
+#app{padding-bottom:90px}
+header{position:sticky;top:0;z-index:5;background:rgba(13,11,26,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.title{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.title h1{font-size:1.35rem;color:var(--acc)}
+.title small{display:block;color:var(--mut);font:400 .8rem var(--body)}
+.title .btn{min-height:38px;padding:6px 12px;font-size:.82rem}
+.stats{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 12px}
+.stat small{display:block;color:var(--mut);font-size:.72rem}
+.stat b{font:700 1.35rem var(--disp);font-variant-numeric:tabular-nums;display:inline-block}
+.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.18);color:var(--acc)}}
+.bar{height:7px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--acc3),var(--acc),var(--acc3));background-size:200% 100%;animation:shine 3s linear infinite;box-shadow:0 0 12px var(--acc);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.toggles{display:flex;gap:8px}
+.toggles button{flex:1;flex-direction:column;gap:0;padding:6px;line-height:1.25}
+.toggles small{font-size:.7rem;color:var(--mut)}
+.toggles [aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc3));color:#0c1a08;font-weight:700}
+.toggles [aria-pressed=true] small{color:#0c1a08}
+#tRage[aria-pressed=true]{background:linear-gradient(135deg,#ff7a59,#ff4d7d)}
+section{display:none;padding-top:16px}
+section.on{display:block}
+section.on .card,section.on details{animation:rise .45s both}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));align-items:start}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}
+.kv span{color:var(--mut)}
+.kv b{text-align:right;font-variant-numeric:tabular-nums}
+.attrs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.attrs div{text-align:center;border-radius:16px;padding:10px 4px;background:linear-gradient(160deg,rgba(139,92,246,.25),rgba(139,92,246,.05));border:1px solid var(--line);transition:.25s}
+.attrs div:hover{transform:translateY(-4px) rotate(-2deg);border-color:var(--acc)}
+.attrs small{display:block;color:var(--mut)}
+.attrs b{font:700 1.7rem var(--disp)}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
+input[type=number],select{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+option{background:#1a1730}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px}
+label.check input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1}
+#log{display:grid;gap:8px;margin-top:14px}
+#log div{border-left:4px solid var(--acc);background:var(--card);border-radius:12px;padding:10px 14px}
+#log div.crit{border-color:var(--warn);box-shadow:0 0 22px -6px var(--warn)}
+#log div.fail{border-color:var(--hot)}
+#log div.new{animation:pop .45s both}
+@keyframes pop{from{transform:scale(.85) translateX(-20px);opacity:.3}}
+#dice{position:fixed;left:50%;top:42%;z-index:30;pointer-events:none;width:110px;height:110px;margin:-55px;display:grid;place-items:center;font:700 2.4rem var(--disp);color:#0c1a08;background:linear-gradient(135deg,var(--acc),var(--acc3));clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);opacity:0}
+#dice.roll{animation:roll .9s ease-out}
+@keyframes roll{0%{opacity:0;transform:rotate(-200deg) scale(.3)}45%{opacity:1;transform:rotate(15deg) scale(1.15)}80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px)}}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:0 16px;transition:border-color .25s}
+details:hover,details[open]{border-color:var(--acc)}
+summary{cursor:pointer;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+summary span{color:var(--mut);font-weight:400;font-size:.82rem;text-align:right}
+details p,details ul{margin:0 0 14px;color:var(--mut)}
+.helpgrid h3{font-size:.95rem;margin:4px 0 10px;color:var(--acc)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:center;background:rgba(20,17,40,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+nav a{flex:1;max-width:140px;color:var(--mut);text-decoration:none;text-align:center;font-size:.72rem;min-height:62px;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:.25s;position:relative}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:.3s}
+nav a:hover{color:var(--text)}
+nav a[aria-current=page]{color:var(--acc);font-weight:700}
+nav a[aria-current=page] svg{transform:translateY(-3px) scale(1.15);filter:drop-shadow(0 0 6px var(--acc))}
+nav a[aria-current=page]::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 4px 4px;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+dialog{max-width:min(440px,calc(100vw - 32px));border:1px solid var(--acc);border-radius:20px;background:#1a1730;color:var(--text);padding:20px;box-shadow:0 20px 60px -10px #000}
+dialog[open]{animation:pop .3s both}
+dialog::backdrop{background:rgba(5,4,12,.7);backdrop-filter:blur(4px)}
+dialog p{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main id="home" hidden>
+  <div class="hero">
+    <h1>Sua ficha vira um painel de jogo</h1>
+    <p>Preencha uma planilha do Excel, envie aqui e jogue com ataques, vida e itens organizados.</p>
+  </div>
+  <div class="steps">
+    <div class="card"><div class="num">1</div><h2>Baixe o exemplo</h2><p>A planilha já vem preenchida com um Dr. Mundo de nível 22.</p><button class="btn go" data-act="download">Baixar planilha de exemplo</button></div>
+    <div class="card"><div class="num">2</div><h2>Preencha no Excel</h2><p>Mude as células amarelas e salve em .xlsx. A aba Instruções ensina cada parte. Para testar, envie o exemplo sem mudar nada.</p></div>
+    <div class="card"><div class="num">3</div><h2>Envie a planilha</h2>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx"><b>Escolher arquivo .xlsx</b><span class="note">ou arraste e solte aqui</span></label>
+    </div>
+  </div>
+  <div id="msg" class="msg" role="alert" hidden></div>
+  <div class="home-extra">
+    <button class="btn" data-help="planilha">Como preencher a planilha</button>
+    <button class="btn" id="back" hidden>Voltar ao painel</button>
+  </div>
+</main>
+
+<div id="app" hidden>
+<header><div class="wrap">
+  <div class="title"><h1><span id="name"></span><small id="sub"></small></h1><button class="btn" data-act="home">Trocar planilha</button></div>
+  <div class="stats">
+    <div class="stat"><small>Pontos de vida</small><b id="hp"></b><div class="bar"><i id="hpbar"></i></div></div>
+    <div class="stat"><small>CA</small><b id="ac"></b></div>
+    <div class="stat"><small>Deslocamento</small><b id="spd"></b></div>
+  </div>
+  <div class="toggles">
+    <button class="btn" id="tRage" aria-pressed="false">Fúria<small id="rageInfo"></small></button>
+    <button class="btn" id="tCharge" aria-pressed="false">Investida<small>neste turno</small></button>
+    <button class="btn" id="tBoots" aria-pressed="false">Botas<small id="bootInfo"></small></button>
+  </div>
+</div></header>
+<div class="wrap">
+  <section id="resumo"><div class="grid">
+    <div class="card"><h2>Atributos <button class="q" data-help="atributos" aria-label="Explicar atributos">?</button></h2><div class="attrs" id="attrs"></div></div>
+    <div class="card"><h2>Testes de resistência <button class="q" data-help="testes" aria-label="Explicar testes">?</button></h2><div id="saves"></div></div>
+    <div class="card"><h2>Perícias <button class="q" data-help="pericias" aria-label="Explicar perícias">?</button></h2><div id="skills"></div></div>
+    <div class="card"><h2>Turno e descanso <button class="q" data-help="turno" aria-label="Explicar turno">?</button></h2>
+      <button class="btn go full" data-act="turn">Próximo turno</button>
+      <div class="row"><button class="btn" data-act="rest">Novo dia (restaurar tudo)</button></div>
+    </div>
+  </div></section>
+  <section id="ataques">
+    <div class="grid">
+      <div class="card" id="paCard"><h2><span>Ataque Poderoso: <span id="paVal"></span></span> <button class="q" data-help="poderoso" aria-label="Explicar Ataque Poderoso">?</button></h2>
+        <input type="range" id="pa" min="0" aria-label="Ataque Poderoso">
+        <p class="note" id="paNote"></p>
+        <label class="check" id="leapRow"><input type="checkbox" id="leap"> Saltar na investida (Leap Attack)</label>
+      </div>
+      <div id="weapons" style="display:contents"></div>
+    </div>
+    <div id="log" aria-live="polite"></div>
+  </section>
+  <section id="defesa"><div class="grid">
+    <div class="card"><h2>Dano e cura <button class="q" data-help="dano" aria-label="Explicar dano e cura">?</button></h2>
+      <input type="number" id="amount" min="0" inputmode="numeric" placeholder="Quantidade" aria-label="Quantidade de dano ou cura">
+      <label class="check"><input type="checkbox" id="noDr"> Magia ou energia (ignora a redução de dano)</label>
+      <div class="row"><button class="btn" data-act="hurt">Sofrer dano</button><button class="btn go" data-act="heal">Curar</button></div>
+      <p class="note" id="status" role="status"></p>
+    </div>
+    <div class="card"><h2>Proteções <button class="q" data-help="protecoes" aria-label="Explicar proteções">?</button></h2><div id="defs"></div></div>
+    <div class="card" id="useCard"><h2>Fúrias do dia <button class="q" data-help="furia" aria-label="Explicar Fúria">?</button></h2>
+      <div class="kv"><span>Restantes</span><b id="uses"></b></div>
+      <div class="row"><button class="btn" data-act="useDown">Gastar 1</button><button class="btn" data-act="useUp">Devolver 1</button></div>
+    </div>
+  </div></section>
+  <section id="itens"><div id="items"></div></section>
+  <section id="talentos"><div id="feats"></div></section>
+  <section id="explicacao"><div class="grid helpgrid" id="helpAll"></div></section>
+</div>
+<nav aria-label="Áreas da ficha">
+  <a href="#resumo"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Resumo</a>
+  <a href="#ataques"><svg viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-6-6zM5 13l6 6"/></svg>Ataques</a>
+  <a href="#defesa"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.500-1 8-4 8-9V6z"/></svg>Defesa</a>
+  <a href="#itens"><svg viewBox="0 0 24 24"><path d="M5 9h14l1 12H4zM8 9V7a4 4 0 0 1 8 0v2"/></svg>Itens</a>
+  <a href="#talentos"><svg viewBox="0 0 24 24"><path d="m12 3 2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 17l-5.400 2.800 1.100-6.100-4.500-4.300 6.100-.8z"/></svg>Talentos</a>
+  <a href="#explicacao"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .9-1 1.700M12 17h.01"/></svg>Explicação</a>
+</nav>
+</div>
+
+<div id="dice" aria-hidden="true"></div>
+<dialog id="dlg"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><button class="btn go full" data-act="close">Entendi</button></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>window.ExcelJS||document.write('<script src="exceljs.min.js"><\/script>')</script>
+<script src="modelo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

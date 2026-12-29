@@ -1,0 +1,17 @@
+PAINEL DE FICHA DE RPG
+
+1. Na pagina, baixe a planilha de exemplo (ou use modelo-ficha.xlsx desta pasta).
+2. Preencha no Excel e salve em .xlsx.
+3. Envie a planilha na pagina.
+
+COMO LIGAR O SITE
+
+Windows: instale o Python (python.org) se ainda nao tiver e clique duas vezes em iniciar.bat.
+Mac/Linux: nesta pasta, rode:  python3 -m http.server 8000
+Depois abra http://localhost:8000
+
+No celular: mesmo Wi-Fi do computador, abra http://IP-DO-COMPUTADOR:8000
+Se o Windows perguntar sobre o firewall, permita apenas em rede privada.
+Enquanto o servidor estiver ligado, quem estiver na mesma rede pode abrir esta pasta.
+
+Os PV e usos ficam salvos no navegador de cada aparelho (PC e celular nao sincronizam).
