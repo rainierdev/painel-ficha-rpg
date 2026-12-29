@@ -1,6 +1,6 @@
 # Painel de ficha de RPG
 
-Site que transforma uma planilha do Excel em um painel de jogo (estilo D&D 3.5), com ataques, rolagem de dados, pontos de vida, itens e talentos. Funciona no computador e no celular.
+Site que transforma uma planilha do Excel em um painel de jogo (estilo D&D 3.5), com ataques, rolagem de dados, dano e cura, itens, habilidades de classe e talentos. Funciona no computador e no celular.
 
 ## Como usar
 
